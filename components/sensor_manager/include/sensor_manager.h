@@ -1,0 +1,9 @@
+#pragma once
+#include <stdint.h>
+
+
+typedef struct {
+	uint16_t flex[4];
+	int16_t accel[3];
+	int16_t gyro[3];
+} sensor_data_t;
