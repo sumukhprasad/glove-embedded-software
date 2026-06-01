@@ -2,6 +2,7 @@
 #include "protocol.h"
 #include "sensor_manager.h"
 #include "userint.h"
+#include "system_state.h"
 
 #include "driver/uart.h"
 #include "driver/gpio.h"
@@ -18,7 +19,6 @@ static uint8_t calc_checksum(uint8_t *data, int len) {
 }
 
 void protocol_send(sensor_data_t *data) {
-	gpio_set_level(DATA_SEND_INDICATOR_GPIO, 1);
 	uint8_t buffer[64];
 	int idx = 0;
 
@@ -37,7 +37,6 @@ void protocol_send(sensor_data_t *data) {
 	buffer[idx++] = checksum;
 
 	uart_write_bytes(UART_PORT, (const char *)buffer, idx);
-	gpio_set_level(DATA_SEND_INDICATOR_GPIO, 0);
 }
 
 
@@ -47,14 +46,27 @@ void protocol_receive(void) {
 	int len = uart_read_bytes(UART_PORT, &c, 1, pdMS_TO_TICKS(10));
 	
 	if (len>0) {
-		if (c=='R') {
-			sensor_data_t frame = {
-				.flex = {1,2,3,4},
-				.accel = {1,2,3},
-				.gyro = {1,2,3}
-			};
+		switch (c) {
+			case 'S':
+				gpio_set_level(DATA_SEND_INDICATOR_GPIO, 0);
+				system_set_mode(MODE_STREAMING);
+				break;
 			
-			protocol_send(&frame);
+			case 'P':
+				gpio_set_level(DATA_SEND_INDICATOR_GPIO, 1);
+				system_set_mode(MODE_CALIBRATION);
+				break;
+			
+			case 'R':
+				if (system_get_mode() == MODE_STREAMING) break;
+				sensor_data_t frame = {
+					.flex = {1,2,3,4},
+					.accel = {1,2,3},
+					.gyro = {1,2,3}
+				};
+			
+				protocol_send(&frame);
+				break;
 		}
 	}
 }

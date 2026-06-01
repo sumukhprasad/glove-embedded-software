@@ -3,6 +3,8 @@
 #include "driver/uart.h"
 #include "protocol.h"
 #include "userint.h"
+#include "system_state.h"
+
 
 #define UART_PORT UART_NUM_0
 #define BUF_SIZE 1024
@@ -10,7 +12,17 @@
 
 
 void serial_task(void *arg) {
+	sensor_data_t frame = {
+		.flex = {1,2,3,4},
+		.accel = {1,2,3},
+		.gyro = {1,2,3}
+	};
+	
 	while (1) {
+		if (system_get_mode() == MODE_STREAMING) {
+			//protocol_send(&frame);
+		}
+		
 		protocol_receive();
 
 		vTaskDelay(pdMS_TO_TICKS(5));
