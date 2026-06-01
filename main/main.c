@@ -1,8 +1,8 @@
-#include "protocol.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/uart.h"
-
+#include "protocol.h"
+#include "userint.h"
 
 #define UART_PORT UART_NUM_0
 #define BUF_SIZE 1024
@@ -34,6 +34,8 @@ void app_main(void) {
 
 	// install driver
 	uart_driver_install(UART_PORT, BUF_SIZE * 2, 0, 0, NULL, 0);
+	
+	setupUserInterfacePins();
 	
 	xTaskCreate(serial_task, "serial_task", 2048, NULL, 1, NULL);
     

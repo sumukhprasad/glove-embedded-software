@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include "protocol.h"
 #include "sensor_manager.h"
+#include "userint.h"
 
 #include "driver/uart.h"
+#include "driver/gpio.h"
 
 #define UART_PORT UART_NUM_0
 #define HEADER 0xAA
@@ -16,6 +18,7 @@ static uint8_t calc_checksum(uint8_t *data, int len) {
 }
 
 void protocol_send(sensor_data_t *data) {
+	gpio_set_level(DATA_SEND_INDICATOR_GPIO, 1);
 	uint8_t buffer[64];
 	int idx = 0;
 
@@ -34,6 +37,7 @@ void protocol_send(sensor_data_t *data) {
 	buffer[idx++] = checksum;
 
 	uart_write_bytes(UART_PORT, (const char *)buffer, idx);
+	gpio_set_level(DATA_SEND_INDICATOR_GPIO, 0);
 }
 
 
