@@ -60,9 +60,9 @@ void protocol_receive(void) {
 			case 'R':
 				if (system_get_mode() == MODE_STREAMING) break;
 				sensor_data_t frame = {
-					.flex = {1,2,3,4},
-					.accel = {1,2,3},
-					.gyro = {1,2,3}
+					.flex = {5,6,7,8},
+					.accel = {5,6,7},
+					.gyro = {5,6,7}
 				};
 			
 				protocol_send(&frame);

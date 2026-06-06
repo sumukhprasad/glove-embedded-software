@@ -7,3 +7,7 @@ typedef struct {
 	int16_t accel[3];
 	int16_t gyro[3];
 } sensor_data_t;
+
+
+void sensor_manager_init(void);
+void sensor_manager_read(sensor_data_t *data);
