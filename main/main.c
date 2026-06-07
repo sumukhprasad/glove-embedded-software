@@ -56,6 +56,7 @@ void app_main(void) {
 	uart_driver_install(UART_PORT, BUF_SIZE * 2, 0, 0, NULL, 0);
 	
 	setupUserInterfacePins();
+	sensor_manager_init();
 	
 	sensor_queue = xQueueCreate(1, sizeof(sensor_data_t));
 	

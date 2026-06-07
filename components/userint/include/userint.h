@@ -8,3 +8,4 @@
 
 void setupUserInterfacePins(void);
 void testLEDStrip(void);
+void setLEDStrip(int v0, int v1, int v2, int v3, int v4);

@@ -59,3 +59,14 @@ void testLEDStrip(void) {
 	
 	return;
 }
+
+
+void setLEDStrip(int v0, int v1, int v2, int v3, int v4) {
+	gpio_set_level(LED1, v0);
+	gpio_set_level(LED2, v1);
+	gpio_set_level(LED3, v2);
+	gpio_set_level(LED4, v3);
+	gpio_set_level(LED5, v4);
+	
+	vTaskDelay(pdMS_TO_TICKS(200));
+}

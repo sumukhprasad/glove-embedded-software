@@ -10,4 +10,6 @@ typedef struct {
 
 
 void sensor_manager_init(void);
+void sensor_manager_calibrate(void);
+void read_raw(sensor_data_t *data);
 void sensor_manager_read(sensor_data_t *data);
