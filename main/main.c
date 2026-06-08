@@ -63,20 +63,3 @@ void app_main(void) {
 	xTaskCreate(sensor_task, "sensor_task", 2048, NULL, 1, NULL);
 	xTaskCreate(serial_task, "serial_task", 2048, NULL, 1, NULL);
 }
-
-
-
-
-/*printf("uart0 initialised, BUF_SIZE=%d\n", BUF_SIZE);
-
-uint8_t data[BUF_SIZE];
-
-while (1) {
-	int len = uart_read_bytes(UART_PORT, data, BUF_SIZE, pdMS_TO_TICKS(100));
-
-	if (len > 0) {
-		for (int i = 0; i < len; i++) {
-			printf("echo> %c\n", data[i]);
-		}
-	}
-}*/

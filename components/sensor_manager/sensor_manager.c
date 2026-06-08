@@ -2,6 +2,7 @@
 #include "sensor_manager.h"
 #include "userint.h"
 #include "driver/i2c.h"
+#include "esp_adc/adc_oneshot.h"
 #include "freertos/FreeRTOS.h"
 
 #define I2C_MASTER_NUM I2C_NUM_0
@@ -11,8 +12,10 @@
 
 #define MPU6050_ADDR 0x68
 
+static adc_oneshot_unit_handle_t adc_handle;
+
 static int32_t gyro_offset[3] = {0};
-static int32_t accel_offset[3] = {0}; // optional
+static int32_t accel_offset[3] = {0};
 static bool calibrated = false;
 
 void sensor_manager_init(void) {
@@ -37,7 +40,23 @@ void sensor_manager_init(void) {
 		2,
 		pdMS_TO_TICKS(100)
 	);
-		
+
+	adc_oneshot_unit_init_cfg_t init_config = {
+		.unit_id = ADC_UNIT_1
+	};
+	
+	adc_oneshot_new_unit(&init_config, &adc_handle);
+	
+	adc_oneshot_chan_cfg_t config = {
+		.bitwidth = ADC_BITWIDTH_DEFAULT,  // 12-bit mode
+		.atten = ADC_ATTEN_DB_12           // 0-3.3V, 12dB attenuation
+	};
+	
+	adc_oneshot_config_channel(adc_handle, ADC_CHANNEL_4, &config); // GPIO32
+	adc_oneshot_config_channel(adc_handle, ADC_CHANNEL_5, &config); // GPIO33
+	adc_oneshot_config_channel(adc_handle, ADC_CHANNEL_6, &config); // GPIO34
+	adc_oneshot_config_channel(adc_handle, ADC_CHANNEL_7, &config); // GPIO35
+	
 	sensor_manager_calibrate();
 }
 
@@ -92,7 +111,7 @@ void read_raw(sensor_data_t *data) {
 	);
 
 	if (err != ESP_OK) {
-		// fallback so you can see failure
+		// failure fallback to 0
 		for (int i = 0; i < 3; i++) {
 			data->accel[i] = 0;
 			data->gyro[i] = 0;
@@ -109,10 +128,15 @@ void read_raw(sensor_data_t *data) {
 		data->gyro[2] = (raw[12] << 8) | raw[13];
 	}
 
-	data->flex[0] = 100;
-	data->flex[1] = 200;
-	data->flex[2] = 300;
-	data->flex[3] = 400;
+	int val;
+	adc_oneshot_read(adc_handle, ADC_CHANNEL_5, &val);
+	data->flex[0] = val;
+	adc_oneshot_read(adc_handle, ADC_CHANNEL_4, &val);
+	data->flex[1] = val;
+	adc_oneshot_read(adc_handle, ADC_CHANNEL_7, &val);
+	data->flex[2] = val;
+	adc_oneshot_read(adc_handle, ADC_CHANNEL_6, &val);
+	data->flex[3] = val;
 }
 
 void sensor_manager_read(sensor_data_t *data) {
